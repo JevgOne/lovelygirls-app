@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LovelyGirls Manager - QR kód</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+            background: #0f172a;
+            color: white;
+        }
+        h1 { color: #ec4899; }
+        .qr { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            display: inline-block;
+            margin: 20px 0;
+        }
+        .url {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 5px;
+            word-break: break-all;
+            margin: 20px 0;
+        }
+        .instructions {
+            text-align: left;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📱 LovelyGirls Manager</h1>
+    <h2>Naskenujte QR kód pro instalaci</h2>
+    
+    <div class="qr">
+        <div id="qrcode"></div>
+    </div>
+    
+    <div class="url">
+        <strong>URL:</strong><br>
+        https://lovelygirls-osdmnbjri-jevg-ones-projects.vercel.app
+    </div>
+    
+    <div class="instructions">
+        <h3>📋 Jak nainstalovat:</h3>
+        <ol>
+            <li>Naskenujte QR kód telefonem</li>
+            <li>Otevřete odkaz v prohlížeči</li>
+            <li><strong>Android:</strong> Menu (⋮) → "Přidat na plochu"</li>
+            <li><strong>iPhone:</strong> Sdílet (⎙) → "Přidat na plochu"</li>
+        </ol>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        const canvas = document.createElement('canvas');
+        QRCode.toCanvas(canvas, 'https://lovelygirls-osdmnbjri-jevg-ones-projects.vercel.app', {
+            width: 300,
+            margin: 2,
+            color: {
+                dark: '#000000',
+                light: '#ffffff'
+            }
+        });
+        document.getElementById('qrcode').appendChild(canvas);
+    </script>
+</body>
+</html>

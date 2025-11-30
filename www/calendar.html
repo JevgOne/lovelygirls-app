@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LovelyGirls App — Kalendář rezervací</title>
+    <meta name="theme-color" content="#8b2942">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #1a1216;
+            --bg: #231a1e;
+            --bg-light: #2d242a;
+            --bg-hover: #352a30;
+            --white: #ffffff;
+            --gray: #9a8a8e;
+            --gray-light: #ccc;
+            --wine: #8b2942;
+            --wine-light: #a33352;
+            --wine-dark: #5c1c2e;
+            --green: #22c55e;
+            --yellow: #eab308;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --orange: #f97316;
+            --cyan: #06b6d4;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* LAYOUT */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .calendar-header {
+            background: var(--bg);
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 10px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .current-date {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 10px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .header-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .header-btn.active {
+            background: var(--wine);
+        }
+
+        /* NAV ROW */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-arrows {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-arrow {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 8px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .nav-arrow:hover {
+            background: var(--bg-hover);
+        }
+
+        .nav-arrow svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .today-btn {
+            padding: 8px 16px;
+            background: var(--wine);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .view-btn {
+            padding: 6px 14px;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            color: var(--gray);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .view-btn.active {
+            background: var(--wine);
+            color: white;
+        }
+
+        /* CALENDAR CONTAINER */
+        .calendar-container {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* WEEK HEADER */
+        .week-header {
+            display: grid;
+            grid-template-columns: 50px repeat(7, 1fr);
+            background: var(--bg);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            flex-shrink: 0;
+        }
+
+        .week-header-spacer {
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .week-day {
+            padding: 10px 4px;
+            text-align: center;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .week-day:last-child {
+            border-right: none;
+        }
+
+        .week-day-name {
+            font-size: 0.7rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .week-day-number {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 50%;
+        }
+
+        .week-day.today .week-day-number {
+            background: var(--wine);
+            color: white;
+        }
+
+        .week-day.selected .week-day-number {
+            background: var(--wine-dark);
+            color: white;
+        }
+
+        /* TIME GRID */
+        .time-grid-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: 50px repeat(7, 1fr);
+            position: relative;
+            min-height: calc(24 * 60px);
+        }
+
+        /* TIME LABELS */
+        .time-labels {
+            position: relative;
+        }
+
+        .time-label {
+            height: 60px;
+            padding: 0 8px;
+            font-size: 0.7rem;
+            color: var(--gray);
+            text-align: right;
+            transform: translateY(-8px);
+        }
+
+        /* DAY COLUMNS */
+        .day-column {
+            position: relative;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .day-column:last-child {
+            border-right: none;
+        }
+
+        .hour-slot {
+            height: 60px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .hour-slot:hover {
+            background: rgba(139, 41, 66, 0.1);
+        }
+
+        .half-hour {
+            height: 30px;
+            border-bottom: 1px dashed rgba(255,255,255,0.03);
+        }
+
+        /* CURRENT TIME LINE */
+        .current-time-line {
+            position: absolute;
+            left: 50px;
+            right: 0;
+            height: 2px;
+            background: var(--red);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .current-time-line::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            background: var(--red);
+            border-radius: 50%;
+        }
+
+        /* EVENTS */
+        .event {
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            overflow: hidden;
+            z-index: 10;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 3px solid;
+        }
+
+        .event:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 15;
+        }
+
+        .event.dragging {
+            opacity: 0.8;
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .event-title {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-time {
+            font-size: 0.65rem;
+            opacity: 0.8;
+        }
+
+        .event-location {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* EVENT COLORS */
+        .event.katy {
+            background: rgba(236, 72, 153, 0.2);
+            border-color: var(--pink);
+            color: #fce7f3;
+        }
+        .event.ema {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--blue);
+            color: #dbeafe;
+        }
+        .event.daniela {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--purple);
+            color: #ede9fe;
+        }
+        .event.natalie {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: var(--green);
+            color: #dcfce7;
+        }
+        .event.sofia {
+            background: rgba(249, 115, 22, 0.2);
+            border-color: var(--orange);
+            color: #ffedd5;
+        }
+        .event.victoria {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: var(--cyan);
+            color: #cffafe;
+        }
+
+        .event.pending {
+            opacity: 0.7;
+            border-style: dashed;
+        }
+
+        .event.completed {
+            opacity: 0.5;
+        }
+
+        /* DAY VIEW */
+        .day-view .time-grid {
+            grid-template-columns: 50px 1fr;
+        }
+
+        .day-view .week-header {
+            grid-template-columns: 50px 1fr;
+        }
+
+        .day-view .event {
+            left: 4px;
+            right: 4px;
+        }
+
+        /* EVENT MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.show .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 50%;
+            color: var(--white);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(90vh - 140px);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.primary {
+            background: var(--wine);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: var(--bg-light);
+            color: var(--gray-light);
+        }
+
+        .modal-btn.danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--red);
+        }
+
+        /* FORM FIELDS */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-light);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--wine);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239a8a8e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .time-inputs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-inputs span {
+            color: var(--gray);
+        }
+
+        /* GIRL SELECT */
+        .girl-select-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .girl-option {
+            padding: 12px;
+            background: var(--bg-light);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .girl-option:hover {
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .girl-option.selected {
+            border-color: var(--wine);
+            background: rgba(139, 41, 66, 0.15);
+        }
+
+        .girl-option-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin: 0 auto 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .girl-option-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* EVENT DETAIL VIEW */
+        .event-detail-header {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .event-detail-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .event-detail-avatar.katy { background: rgba(236, 72, 153, 0.2); }
+        .event-detail-avatar.ema { background: rgba(59, 130, 246, 0.2); }
+        .event-detail-avatar.daniela { background: rgba(139, 92, 246, 0.2); }
+
+        .event-detail-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .event-detail-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .event-detail-status.confirmed {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--green);
+        }
+
+        .event-detail-status.pending {
+            background: rgba(234, 179, 8, 0.15);
+            color: var(--yellow);
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .detail-icon svg {
+            width: 20px;
+            height: 20px;
+            color: var(--gray);
+        }
+
+        .detail-content {
+            flex: 1;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-light);
+            border: 1px solid transparent;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: var(--gray-light);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-chip:hover {
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .filter-chip.active {
+            background: var(--wine);
+            color: white;
+            border-color: var(--wine);
+        }
+
+        .filter-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .filter-dot.katy { background: var(--pink); }
+        .filter-dot.ema { background: var(--blue); }
+        .filter-dot.daniela { background: var(--purple); }
+        .filter-dot.natalie { background: var(--green); }
+        .filter-dot.sofia { background: var(--orange); }
+        .filter-dot.victoria { background: var(--cyan); }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--wine) 0%, var(--wine-dark) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(139, 41, 66, 0.4);
+            cursor: pointer;
+            z-index: 90;
+            transition: transform 0.2s;
+        }
+
+        .fab:hover {
+            transform: scale(1.05);
+        }
+
+        .fab svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .week-day-name {
+                font-size: 0.6rem;
+            }
+            .week-day-number {
+                width: 28px;
+                height: 28px;
+                font-size: 0.85rem;
+            }
+            .time-label {
+                font-size: 0.6rem;
+                padding: 0 4px;
+            }
+            .event {
+                padding: 3px 5px;
+                font-size: 0.7rem;
+            }
+            .event-time, .event-location {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="calendar-header">
+        <div class="header-top">
+            <div class="header-left">
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <span class="current-date" id="currentDate">Listopad 2025</span>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" id="filterBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                    </svg>
+                </button>
+                <button class="header-btn" id="searchBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="nav-row">
+            <div class="nav-arrows">
+                <button class="nav-arrow" id="prevBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <button class="nav-arrow" id="nextBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
+                <button class="today-btn" id="todayBtn">Dnes</button>
+            </div>
+            <div class="view-toggle">
+                <button class="view-btn" data-view="day">Den</button>
+                <button class="view-btn active" data-view="week">Týden</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar" id="filterBar" style="display: none;">
+        <div class="filter-chip active" data-girl="all">Všechny</div>
+        <div class="filter-chip" data-girl="katy">
+            <span class="filter-dot katy"></span>
+            Katy
+        </div>
+        <div class="filter-chip" data-girl="ema">
+            <span class="filter-dot ema"></span>
+            Ema
+        </div>
+        <div class="filter-chip" data-girl="daniela">
+            <span class="filter-dot daniela"></span>
+            Daniela
+        </div>
+        <div class="filter-chip" data-girl="natalie">
+            <span class="filter-dot natalie"></span>
+            Natalie
+        </div>
+        <div class="filter-chip" data-girl="sofia">
+            <span class="filter-dot sofia"></span>
+            Sofia
+        </div>
+        <div class="filter-chip" data-girl="victoria">
+            <span class="filter-dot victoria"></span>
+            Victoria
+        </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="calendar-container" id="calendarContainer">
+        <!-- Week header -->
+        <div class="week-header" id="weekHeader">
+            <div class="week-header-spacer"></div>
+            <!-- Days will be inserted by JS -->
+        </div>
+
+        <!-- Time grid -->
+        <div class="time-grid-container" id="timeGridContainer">
+            <div class="time-grid" id="timeGrid">
+                <!-- Time labels -->
+                <div class="time-labels" id="timeLabels">
+                    <!-- Generated by JS -->
+                </div>
+                <!-- Day columns will be inserted by JS -->
+            </div>
+            <!-- Current time line -->
+            <div class="current-time-line" id="currentTimeLine" style="display: none;"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- FAB -->
+<div class="fab" id="fabAdd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div class="modal-overlay" id="eventModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Detail rezervace</span>
+            <button class="modal-close" onclick="closeModal('eventModal')">×</button>
+        </div>
+        <div class="modal-body" id="eventModalBody">
+            <!-- Content inserted by JS -->
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" onclick="closeModal('eventModal')">Zavřít</button>
+            <button class="modal-btn danger" onclick="deleteEvent()">Smazat</button>
+            <button class="modal-btn primary" onclick="editEvent()">Upravit</button>
+        </div>
+    </div>
+</div>
+
+<!-- NEW EVENT MODAL -->
+<div class="modal-overlay" id="newEventModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Nová rezervace</span>
+            <button class="modal-close" onclick="closeModal('newEventModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Dívka</label>
+                <div class="girl-select-grid">
+                    <div class="girl-option selected" data-girl="katy">
+                        <div class="girl-option-avatar" style="background: rgba(236, 72, 153, 0.2);">👩</div>
+                        <div class="girl-option-name">Katy</div>
+                    </div>
+                    <div class="girl-option" data-girl="ema">
+                        <div class="girl-option-avatar" style="background: rgba(59, 130, 246, 0.2);">👱‍♀️</div>
+                        <div class="girl-option-name">Ema</div>
+                    </div>
+                    <div class="girl-option" data-girl="daniela">
+                        <div class="girl-option-avatar" style="background: rgba(139, 92, 246, 0.2);">👩‍🦰</div>
+                        <div class="girl-option-name">Daniela</div>
+                    </div>
+                    <div class="girl-option" data-girl="natalie">
+                        <div class="girl-option-avatar" style="background: rgba(34, 197, 94, 0.2);">👧</div>
+                        <div class="girl-option-name">Natalie</div>
+                    </div>
+                    <div class="girl-option" data-girl="sofia">
+                        <div class="girl-option-avatar" style="background: rgba(249, 115, 22, 0.2);">👩‍🦱</div>
+                        <div class="girl-option-name">Sofia</div>
+                    </div>
+                    <div class="girl-option" data-girl="victoria">
+                        <div class="girl-option-avatar" style="background: rgba(6, 182, 212, 0.2);">💃</div>
+                        <div class="girl-option-name">Victoria</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Datum</label>
+                <input type="date" class="form-input" id="newEventDate">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Čas</label>
+                <div class="time-inputs">
+                    <input type="time" class="form-input" id="newEventStart" value="14:00">
+                    <span>—</span>
+                    <input type="time" class="form-input" id="newEventEnd" value="16:00">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Typ</label>
+                <select class="form-select" id="newEventType">
+                    <option value="incall">Incall</option>
+                    <option value="outcall">Outcall</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Lokace</label>
+                <input type="text" class="form-input" id="newEventLocation" placeholder="Adresa nebo hotel">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Telefon klienta</label>
+                <input type="tel" class="form-input" id="newEventPhone" placeholder="+420 xxx xxx xxx">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Poznámka</label>
+                <input type="text" class="form-input" id="newEventNote" placeholder="Interní poznámka...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" onclick="closeModal('newEventModal')">Zrušit</button>
+            <button class="modal-btn primary" onclick="saveNewEvent()">Vytvořit rezervaci</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // CALENDAR DATA & STATE
+    // ============================================
+    
+    let currentDate = new Date(2025, 10, 29); // Nov 29, 2025
+    let currentView = 'week';
+    let selectedGirl = 'all';
+    let selectedEvent = null;
+    let draggedEvent = null;
+
+    // Sample events data
+    let events = [
+        {
+            id: 1,
+            girl: 'katy',
+            girlName: 'Katy',
+            date: '2025-11-29',
+            start: '14:00',
+            end: '16:00',
+            type: 'incall',
+            location: 'Vinohrady',
+            status: 'confirmed',
+            price: 6500,
+            phone: '+420 777 123 456',
+            services: ['GFE', 'Massage']
+        },
+        {
+            id: 2,
+            girl: 'ema',
+            girlName: 'Ema',
+            date: '2025-11-29',
+            start: '18:00',
+            end: '19:00',
+            type: 'outcall',
+            location: 'Hotel Marriott',
+            status: 'pending',
+            price: 3500,
+            phone: '+420 777 234 567',
+            services: ['Classic']
+        },
+        {
+            id: 3,
+            girl: 'daniela',
+            girlName: 'Daniela',
+            date: '2025-11-29',
+            start: '10:00',
+            end: '12:00',
+            type: 'incall',
+            location: 'Vinohrady',
+            status: 'completed',
+            price: 6500,
+            phone: '+420 777 345 678',
+            services: ['GFE']
+        },
+        {
+            id: 4,
+            girl: 'natalie',
+            girlName: 'Natalie',
+            date: '2025-11-29',
+            start: '20:00',
+            end: '22:00',
+            type: 'outcall',
+            location: 'Four Seasons',
+            status: 'confirmed',
+            price: 8000,
+            phone: '+420 777 456 789',
+            services: ['Dinner Date', 'GFE']
+        },
+        {
+            id: 5,
+            girl: 'katy',
+            girlName: 'Katy',
+            date: '2025-11-30',
+            start: '15:00',
+            end: '17:00',
+            type: 'incall',
+            location: 'Vinohrady',
+            status: 'confirmed',
+            price: 6500,
+            phone: '+420 777 567 890',
+            services: ['GFE']
+        },
+        {
+            id: 6,
+            girl: 'sofia',
+            girlName: 'Sofia',
+            date: '2025-11-30',
+            start: '11:00',
+            end: '13:00',
+            type: 'outcall',
+            location: 'Hilton Prague',
+            status: 'confirmed',
+            price: 7000,
+            phone: '+420 777 678 901',
+            services: ['GFE', 'Massage']
+        },
+        {
+            id: 7,
+            girl: 'victoria',
+            girlName: 'Victoria',
+            date: '2025-12-01',
+            start: '19:00',
+            end: '23:00',
+            type: 'outcall',
+            location: 'Private residence',
+            status: 'confirmed',
+            price: 15000,
+            phone: '+420 777 789 012',
+            services: ['Dinner Date', 'Overnight']
+        },
+        {
+            id: 8,
+            girl: 'ema',
+            girlName: 'Ema',
+            date: '2025-12-02',
+            start: '14:00',
+            end: '15:00',
+            type: 'incall',
+            location: 'Vinohrady',
+            status: 'pending',
+            price: 3500,
+            phone: '+420 777 890 123',
+            services: ['Classic']
+        }
+    ];
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCalendar();
+        updateCurrentTimeLine();
+        setInterval(updateCurrentTimeLine, 60000);
+        initEventListeners();
+    });
+
+    function initEventListeners() {
+        // View toggle
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentView = btn.dataset.view;
+                renderCalendar();
+            });
+        });
+
+        // Navigation
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentView === 'week') {
+                currentDate.setDate(currentDate.getDate() - 7);
+            } else {
+                currentDate.setDate(currentDate.getDate() - 1);
+            }
+            renderCalendar();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentView === 'week') {
+                currentDate.setDate(currentDate.getDate() + 7);
+            } else {
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            renderCalendar();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', () => {
+            currentDate = new Date(2025, 10, 29);
+            renderCalendar();
+        });
+
+        // Filter toggle
+        document.getElementById('filterBtn').addEventListener('click', () => {
+            const filterBar = document.getElementById('filterBar');
+            filterBar.style.display = filterBar.style.display === 'none' ? 'flex' : 'none';
+        });
+
+        // Filter chips
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                selectedGirl = chip.dataset.girl;
+                renderCalendar();
+            });
+        });
+
+        // FAB
+        document.getElementById('fabAdd').addEventListener('click', () => {
+            openNewEventModal();
+        });
+
+        // Girl selection in new event modal
+        document.querySelectorAll('.girl-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.girl-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+            });
+        });
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal(overlay.id);
+                }
+            });
+        });
+    }
+
+    // ============================================
+    // CALENDAR RENDERING
+    // ============================================
+
+    function renderCalendar() {
+        const container = document.getElementById('calendarContainer');
+        container.classList.toggle('day-view', currentView === 'day');
+        
+        renderHeader();
+        renderWeekHeader();
+        renderTimeGrid();
+        renderEvents();
+        updateCurrentTimeLine();
+    }
+
+    function renderHeader() {
+        const months = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 
+                        'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+        document.getElementById('currentDate').textContent = 
+            `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+    }
+
+    function renderWeekHeader() {
+        const header = document.getElementById('weekHeader');
+        const days = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+        const today = new Date(2025, 10, 29);
+        
+        let html = '<div class="week-header-spacer"></div>';
+        
+        const weekDays = getWeekDays();
+        const daysToShow = currentView === 'day' ? [weekDays[currentDate.getDay()]] : weekDays;
+        
+        daysToShow.forEach(day => {
+            const isToday = day.toDateString() === today.toDateString();
+            html += `
+                <div class="week-day ${isToday ? 'today' : ''}">
+                    <div class="week-day-name">${days[day.getDay()]}</div>
+                    <div class="week-day-number">${day.getDate()}</div>
+                </div>
+            `;
+        });
+        
+        header.innerHTML = html;
+    }
+
+    function getWeekDays() {
+        const days = [];
+        const startOfWeek = new Date(currentDate);
+        const dayOfWeek = startOfWeek.getDay();
+        startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
+        
+        for (let i = 0; i < 7; i++) {
+            days.push(new Date(startOfWeek));
+            startOfWeek.setDate(startOfWeek.getDate() + 1);
+        }
+        return days;
+    }
+
+    function renderTimeGrid() {
+        const grid = document.getElementById('timeGrid');
+        const weekDays = getWeekDays();
+        const daysToShow = currentView === 'day' ? 1 : 7;
+        
+        // Time labels
+        let timeLabelsHtml = '';
+        for (let hour = 0; hour < 24; hour++) {
+            timeLabelsHtml += `<div class="time-label">${hour.toString().padStart(2, '0')}:00</div>`;
+        }
+        
+        // Day columns
+        let columnsHtml = `<div class="time-labels">${timeLabelsHtml}</div>`;
+        
+        for (let i = 0; i < daysToShow; i++) {
+            const day = currentView === 'day' ? currentDate : weekDays[i];
+            const dateStr = formatDate(day);
+            
+            let slotsHtml = '';
+            for (let hour = 0; hour < 24; hour++) {
+                slotsHtml += `
+                    <div class="hour-slot" data-date="${dateStr}" data-hour="${hour}" onclick="handleSlotClick(this)">
+                    </div>
+                `;
+            }
+            
+            columnsHtml += `<div class="day-column" data-date="${dateStr}">${slotsHtml}</div>`;
+        }
+        
+        grid.innerHTML = columnsHtml;
+        grid.style.gridTemplateColumns = currentView === 'day' ? '50px 1fr' : '50px repeat(7, 1fr)';
+    }
+
+    function renderEvents() {
+        const weekDays = getWeekDays();
+        const columns = document.querySelectorAll('.day-column');
+        
+        columns.forEach((column, index) => {
+            const dateStr = column.dataset.date;
+            const dayEvents = events.filter(e => {
+                const matchesDate = e.date === dateStr;
+                const matchesGirl = selectedGirl === 'all' || e.girl === selectedGirl;
+                return matchesDate && matchesGirl;
+            });
+            
+            dayEvents.forEach(event => {
+                const eventEl = createEventElement(event);
+                column.appendChild(eventEl);
+            });
+        });
+    }
+
+    function createEventElement(event) {
+        const startMinutes = timeToMinutes(event.start);
+        const endMinutes = timeToMinutes(event.end);
+        const duration = endMinutes - startMinutes;
+        const top = startMinutes;
+        const height = Math.max(duration, 30);
+        
+        const el = document.createElement('div');
+        el.className = `event ${event.girl} ${event.status}`;
+        el.dataset.eventId = event.id;
+        el.style.top = `${top}px`;
+        el.style.height = `${height}px`;
+        
+        el.innerHTML = `
+            <div class="event-title">${event.girlName}</div>
+            <div class="event-time">${event.start} - ${event.end}</div>
+            <div class="event-location">${event.location}</div>
+        `;
+        
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEventDetail(event);
+        });
+        
+        // Drag functionality
+        el.draggable = true;
+        el.addEventListener('dragstart', handleDragStart);
+        el.addEventListener('dragend', handleDragEnd);
+        
+        return el;
+    }
+
+    // ============================================
+    // DRAG & DROP
+    // ============================================
+
+    function handleDragStart(e) {
+        draggedEvent = events.find(ev => ev.id === parseInt(e.target.dataset.eventId));
+        e.target.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragEnd(e) {
+        e.target.classList.remove('dragging');
+        draggedEvent = null;
+    }
+
+    // Add drop zones to hour slots
+    document.addEventListener('dragover', (e) => {
+        if (e.target.classList.contains('hour-slot')) {
+            e.preventDefault();
+            e.target.style.background = 'rgba(139, 41, 66, 0.2)';
+        }
+    });
+
+    document.addEventListener('dragleave', (e) => {
+        if (e.target.classList.contains('hour-slot')) {
+            e.target.style.background = '';
+        }
+    });
+
+    document.addEventListener('drop', (e) => {
+        if (e.target.classList.contains('hour-slot') && draggedEvent) {
+            e.preventDefault();
+            e.target.style.background = '';
+            
+            const newDate = e.target.dataset.date;
+            const newHour = parseInt(e.target.dataset.hour);
+            
+            // Calculate duration
+            const oldStart = timeToMinutes(draggedEvent.start);
+            const oldEnd = timeToMinutes(draggedEvent.end);
+            const duration = oldEnd - oldStart;
+            
+            // Update event
+            draggedEvent.date = newDate;
+            draggedEvent.start = `${newHour.toString().padStart(2, '0')}:00`;
+            const endHour = newHour + Math.floor(duration / 60);
+            const endMin = duration % 60;
+            draggedEvent.end = `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`;
+            
+            renderCalendar();
+            showToast('Rezervace přesunuta');
+        }
+    });
+
+    // ============================================
+    // SLOT CLICK - NEW EVENT
+    // ============================================
+
+    function handleSlotClick(slot) {
+        const date = slot.dataset.date;
+        const hour = slot.dataset.hour;
+        
+        document.getElementById('newEventDate').value = date;
+        document.getElementById('newEventStart').value = `${hour.toString().padStart(2, '0')}:00`;
+        document.getElementById('newEventEnd').value = `${(parseInt(hour) + 2).toString().padStart(2, '0')}:00`;
+        
+        openModal('newEventModal');
+    }
+
+    // ============================================
+    // MODALS
+    // ============================================
+
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('show');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+
+    function openEventDetail(event) {
+        selectedEvent = event;
+        
+        const statusLabels = {
+            confirmed: 'Potvrzeno',
+            pending: 'Čeká na potvrzení',
+            completed: 'Dokončeno'
+        };
+        
+        const html = `
+            <div class="event-detail-header">
+                <div class="event-detail-avatar ${event.girl}">
+                    ${getGirlEmoji(event.girl)}
+                </div>
+                <div class="event-detail-info">
+                    <h3>${event.girlName}</h3>
+                    <span class="event-detail-status ${event.status}">${statusLabels[event.status]}</span>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-label">Datum a čas</div>
+                    <div class="detail-value">${formatDateCZ(event.date)}, ${event.start} - ${event.end}</div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-label">${event.type === 'incall' ? 'Incall' : 'Outcall'}</div>
+                    <div class="detail-value">${event.location}</div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>
+                    </svg>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-label">Kontakt klienta</div>
+                    <div class="detail-value">${event.phone}</div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-label">Cena</div>
+                    <div class="detail-value">${event.price.toLocaleString()} Kč</div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-label">Služby</div>
+                    <div class="detail-value">${event.services.join(', ')}</div>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('eventModalBody').innerHTML = html;
+        openModal('eventModal');
+    }
+
+    function openNewEventModal() {
+        const today = formatDate(currentDate);
+        document.getElementById('newEventDate').value = today;
+        openModal('newEventModal');
+    }
+
+    function saveNewEvent() {
+        const selectedGirlOption = document.querySelector('.girl-option.selected');
+        const girl = selectedGirlOption.dataset.girl;
+        const girlName = selectedGirlOption.querySelector('.girl-option-name').textContent;
+        
+        const newEvent = {
+            id: events.length + 1,
+            girl: girl,
+            girlName: girlName,
+            date: document.getElementById('newEventDate').value,
+            start: document.getElementById('newEventStart').value,
+            end: document.getElementById('newEventEnd').value,
+            type: document.getElementById('newEventType').value,
+            location: document.getElementById('newEventLocation').value || 'TBD',
+            status: 'pending',
+            price: 3500,
+            phone: document.getElementById('newEventPhone').value || 'N/A',
+            services: ['Classic']
+        };
+        
+        events.push(newEvent);
+        closeModal('newEventModal');
+        renderCalendar();
+        showToast('Rezervace vytvořena');
+    }
+
+    function deleteEvent() {
+        if (selectedEvent) {
+            events = events.filter(e => e.id !== selectedEvent.id);
+            closeModal('eventModal');
+            renderCalendar();
+            showToast('Rezervace smazána');
+        }
+    }
+
+    function editEvent() {
+        // Would open edit modal - for now just close
+        closeModal('eventModal');
+        showToast('Funkce ve vývoji');
+    }
+
+    // ============================================
+    // CURRENT TIME LINE
+    // ============================================
+
+    function updateCurrentTimeLine() {
+        const line = document.getElementById('currentTimeLine');
+        const now = new Date(2025, 10, 29, 14, 30); // Simulated current time
+        const today = formatDate(now);
+        
+        const weekDays = getWeekDays();
+        const todayIndex = weekDays.findIndex(d => formatDate(d) === today);
+        
+        if (todayIndex === -1 && currentView === 'week') {
+            line.style.display = 'none';
+            return;
+        }
+        
+        if (currentView === 'day' && formatDate(currentDate) !== today) {
+            line.style.display = 'none';
+            return;
+        }
+        
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        line.style.display = 'block';
+        line.style.top = `${minutes}px`;
+    }
+
+    // ============================================
+    // HELPERS
+    // ============================================
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const day = date.getDate().toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function formatDateCZ(dateStr) {
+        const [year, month, day] = dateStr.split('-');
+        const months = ['ledna', 'února', 'března', 'dubna', 'května', 'června',
+                        'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+        return `${parseInt(day)}. ${months[parseInt(month) - 1]} ${year}`;
+    }
+
+    function timeToMinutes(time) {
+        const [hours, minutes] = time.split(':').map(Number);
+        return hours * 60 + minutes;
+    }
+
+    function getGirlEmoji(girl) {
+        const emojis = {
+            katy: '👩',
+            ema: '👱‍♀️',
+            daniela: '👩‍🦰',
+            natalie: '👧',
+            sofia: '👩‍🦱',
+            victoria: '💃'
+        };
+        return emojis[girl] || '👩';
+    }
+
+    function showToast(message) {
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d242a;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            z-index: 2000;
+            animation: slideUp 0.3s ease;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
+    }
+</script>
+
+<style>
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    }
+</style>
+
+</body>
+</html>

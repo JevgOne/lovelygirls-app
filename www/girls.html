@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LovelyGirls App — Správa dívek</title>
+    <meta name="theme-color" content="#8b2942">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #1a1216;
+            --bg: #231a1e;
+            --bg-light: #2d242a;
+            --bg-hover: #352a30;
+            --white: #ffffff;
+            --gray: #9a8a8e;
+            --gray-light: #ccc;
+            --wine: #8b2942;
+            --wine-light: #a33352;
+            --wine-dark: #5c1c2e;
+            --green: #22c55e;
+            --yellow: #eab308;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --orange: #f97316;
+            --cyan: #06b6d4;
+            --teal: #14b8a6;
+            --indigo: #6366f1;
+            --rose: #f43f5e;
+            --amber: #f59e0b;
+            --lime: #84cc16;
+            --emerald: #10b981;
+            --sky: #0ea5e9;
+            --violet: #8b5cf6;
+            --fuchsia: #d946ef;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--black);
+            padding-bottom: 100px;
+        }
+
+        /* HEADER */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--bg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 10px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .header-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 10px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .header-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* SEARCH BAR */
+        .search-bar {
+            padding: 16px 20px;
+            background: var(--bg);
+        }
+
+        .search-input-wrap {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: var(--bg-light);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .search-input::placeholder {
+            color: var(--gray);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--wine);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .search-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* STATS BAR */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            padding: 0 20px 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .stats-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg);
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .stat-chip-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .stat-chip-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .stat-chip.online .stat-chip-value {
+            color: var(--green);
+        }
+
+        /* CONTENT */
+        .content {
+            padding: 0 20px;
+        }
+
+        /* SECTION */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        /* GIRLS LIST */
+        .girl-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .girl-card:hover {
+            border-color: rgba(255,255,255,0.1);
+            transform: translateX(4px);
+        }
+
+        .girl-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .girl-color-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid var(--bg);
+        }
+
+        .online-indicator {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            background: var(--green);
+            border-radius: 50%;
+            border: 3px solid var(--bg);
+        }
+
+        .girl-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .girl-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .verified-badge {
+            width: 16px;
+            height: 16px;
+            background: var(--blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+        }
+
+        .girl-meta {
+            font-size: 0.8rem;
+            color: var(--gray);
+            display: flex;
+            gap: 12px;
+        }
+
+        .girl-stats {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .girl-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .girl-rating svg {
+            width: 14px;
+            height: 14px;
+            color: var(--yellow);
+            fill: var(--yellow);
+        }
+
+        .girl-bookings {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .girl-status {
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .girl-status.active {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--green);
+        }
+
+        .girl-status.pending {
+            background: rgba(234, 179, 8, 0.15);
+            color: var(--yellow);
+        }
+
+        .girl-status.inactive {
+            background: rgba(154, 138, 142, 0.15);
+            color: var(--gray);
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--wine) 0%, var(--wine-dark) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(139, 41, 66, 0.4);
+            cursor: pointer;
+            z-index: 90;
+            transition: transform 0.2s;
+        }
+
+        .fab:hover {
+            transform: scale(1.05);
+        }
+
+        .fab svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg);
+            width: 100%;
+            max-width: 500px;
+            max-height: 95vh;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.show .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 50%;
+            color: var(--white);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(95vh - 140px);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            bottom: 0;
+            background: var(--bg);
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.primary {
+            background: var(--wine);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: var(--bg-light);
+            color: var(--gray-light);
+        }
+
+        /* FORM */
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .form-section-title {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-light);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--wine);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239a8a8e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* COLOR PICKER */
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .color-option {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: var(--white);
+        }
+
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .color-option.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .color-option.used::after {
+            content: '×';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: white;
+        }
+
+        /* PHOTO UPLOAD */
+        .photo-upload-area {
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .photo-upload-area:hover {
+            border-color: var(--wine);
+            background: rgba(139, 41, 66, 0.05);
+        }
+
+        .photo-upload-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 1.5rem;
+        }
+
+        .photo-upload-text {
+            font-size: 0.9rem;
+            color: var(--gray-light);
+            margin-bottom: 4px;
+        }
+
+        .photo-upload-hint {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* SERVICES TOGGLE */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .service-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .service-toggle:hover {
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .service-toggle.active {
+            background: rgba(139, 41, 66, 0.15);
+            border-color: var(--wine);
+        }
+
+        .service-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .service-toggle.active .service-checkbox {
+            background: var(--wine);
+            border-color: var(--wine);
+            color: white;
+        }
+
+        .service-name {
+            font-size: 0.85rem;
+        }
+
+        /* PREVIEW CARD */
+        .preview-section {
+            background: var(--bg-light);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .preview-title {
+            font-size: 0.75rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .preview-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .preview-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .preview-info h4 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .preview-color-bar {
+            height: 4px;
+            width: 60px;
+            border-radius: 2px;
+        }
+
+        /* GIRL DETAIL */
+        .detail-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .detail-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .detail-info {
+            flex: 1;
+        }
+
+        .detail-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-meta {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .detail-color {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--bg-light);
+            border-radius: 100px;
+            font-size: 0.8rem;
+        }
+
+        .detail-color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .detail-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-stat {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .detail-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .detail-stat-label {
+            font-size: 0.65rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-section-title {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .detail-services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .detail-service-tag {
+            padding: 8px 14px;
+            background: var(--bg-light);
+            border-radius: 100px;
+            font-size: 0.85rem;
+        }
+
+        .detail-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .detail-action-btn {
+            padding: 14px;
+            background: var(--bg-light);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .detail-action-btn:hover {
+            border-color: var(--wine);
+            background: rgba(139, 41, 66, 0.1);
+        }
+
+        .detail-action-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--bg-light);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            border-color: var(--green);
+        }
+
+        .toast-icon {
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-left">
+            <button class="back-btn" onclick="window.location.href='index.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <span class="header-title">Správa dívek</span>
+        </div>
+        <button class="header-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+        </button>
+    </header>
+
+    <!-- SEARCH -->
+    <div class="search-bar">
+        <div class="search-input-wrap">
+            <span class="search-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+            </span>
+            <input type="text" class="search-input" placeholder="Hledat dívku..." id="searchInput">
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+        <div class="stat-chip">
+            <span class="stat-chip-value" id="totalCount">12</span>
+            <span class="stat-chip-label">Celkem</span>
+        </div>
+        <div class="stat-chip online">
+            <span class="stat-chip-value" id="onlineCount">6</span>
+            <span class="stat-chip-label">Online</span>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-chip-value" id="pendingCount">2</span>
+            <span class="stat-chip-label">Čeká</span>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+        
+        <!-- ACTIVE GIRLS -->
+        <section class="section">
+            <div class="section-header">
+                <h3 class="section-title">Aktivní dívky</h3>
+            </div>
+            <div id="activeGirlsList">
+                <!-- Generated by JS -->
+            </div>
+        </section>
+
+        <!-- PENDING GIRLS -->
+        <section class="section" id="pendingSection">
+            <div class="section-header">
+                <h3 class="section-title">Čekající na schválení</h3>
+            </div>
+            <div id="pendingGirlsList">
+                <!-- Generated by JS -->
+            </div>
+        </section>
+
+    </div>
+
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="openNewGirlModal()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+</div>
+
+<!-- NEW GIRL MODAL -->
+<div class="modal-overlay" id="newGirlModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Nová dívka</span>
+            <button class="modal-close" onclick="closeModal('newGirlModal')">×</button>
+        </div>
+        <div class="modal-body">
+            
+            <!-- PREVIEW -->
+            <div class="preview-section">
+                <div class="preview-title">Náhled</div>
+                <div class="preview-card">
+                    <div class="preview-avatar" id="previewAvatar" style="background: rgba(236, 72, 153, 0.2);">👩</div>
+                    <div class="preview-info">
+                        <h4 id="previewName">Jméno dívky</h4>
+                        <div class="preview-color-bar" id="previewColorBar" style="background: #ec4899;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BASIC INFO -->
+            <div class="form-section">
+                <div class="form-section-title">Základní údaje</div>
+                
+                <div class="form-group">
+                    <label class="form-label">Jméno *</label>
+                    <input type="text" class="form-input" id="girlName" placeholder="Zobrazované jméno" oninput="updatePreview()">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-input" id="girlEmail" placeholder="email@example.com">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Věk</label>
+                        <input type="number" class="form-input" id="girlAge" placeholder="25" min="18" max="60">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Národnost</label>
+                        <select class="form-select" id="girlNationality">
+                            <option value="czech">Česká</option>
+                            <option value="slovak">Slovenská</option>
+                            <option value="ukrainian">Ukrajinská</option>
+                            <option value="russian">Ruská</option>
+                            <option value="polish">Polská</option>
+                            <option value="other">Jiná</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Výška (cm)</label>
+                        <input type="number" class="form-input" id="girlHeight" placeholder="170">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Váha (kg)</label>
+                        <input type="number" class="form-input" id="girlWeight" placeholder="55">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Prsa</label>
+                        <select class="form-select" id="girlBust">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C" selected>C</option>
+                            <option value="D">D</option>
+                            <option value="DD">DD+</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Barva vlasů</label>
+                        <select class="form-select" id="girlHair">
+                            <option value="blonde">Blond</option>
+                            <option value="brunette" selected>Bruneta</option>
+                            <option value="black">Černé</option>
+                            <option value="red">Zrzavé</option>
+                            <option value="other">Jiné</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Barva očí</label>
+                        <select class="form-select" id="girlEyes">
+                            <option value="blue">Modré</option>
+                            <option value="green">Zelené</option>
+                            <option value="brown" selected>Hnědé</option>
+                            <option value="gray">Šedé</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLOR -->
+            <div class="form-section">
+                <div class="form-section-title">Barva v kalendáři</div>
+                <p style="font-size: 0.8rem; color: var(--gray); margin-bottom: 14px;">
+                    Tato barva bude použita v kalendáři a všude kde se zobrazuje dívka. Šedé barvy jsou již použité.
+                </p>
+                <div class="color-picker" id="colorPicker">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <!-- PHOTO -->
+            <div class="form-section">
+                <div class="form-section-title">Profilová fotka</div>
+                <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+                    <div class="photo-upload-icon">📷</div>
+                    <div class="photo-upload-text">Klikněte pro nahrání fotky</div>
+                    <div class="photo-upload-hint">JPG, PNG • Max 10MB</div>
+                </div>
+                <input type="file" id="photoInput" accept="image/*" style="display: none;">
+            </div>
+
+            <!-- SERVICES -->
+            <div class="form-section">
+                <div class="form-section-title">Služby</div>
+                <div class="services-grid" id="servicesGrid">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <!-- BIO -->
+            <div class="form-section">
+                <div class="form-section-title">Popis</div>
+                <div class="form-group">
+                    <label class="form-label">Bio (CZ)</label>
+                    <textarea class="form-textarea" id="girlBio" placeholder="Krátký popis dívky..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bio (EN)</label>
+                    <textarea class="form-textarea" id="girlBioEn" placeholder="Short description in English..."></textarea>
+                </div>
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" onclick="closeModal('newGirlModal')">Zrušit</button>
+            <button class="modal-btn primary" onclick="saveNewGirl()">Vytvořit profil</button>
+        </div>
+    </div>
+</div>
+
+<!-- GIRL DETAIL MODAL -->
+<div class="modal-overlay" id="girlDetailModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Detail dívky</span>
+            <button class="modal-close" onclick="closeModal('girlDetailModal')">×</button>
+        </div>
+        <div class="modal-body" id="girlDetailBody">
+            <!-- Generated by JS -->
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" onclick="closeModal('girlDetailModal')">Zavřít</button>
+            <button class="modal-btn primary" onclick="editGirl()">Upravit profil</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+    <span class="toast-icon">✓</span>
+    <span class="toast-text">Změny uloženy</span>
+</div>
+
+<script>
+    // ============================================
+    // COLOR PALETTE - 16 distinct colors
+    // ============================================
+    
+    const COLOR_PALETTE = [
+        { id: 'pink', hex: '#ec4899', name: 'Růžová' },
+        { id: 'blue', hex: '#3b82f6', name: 'Modrá' },
+        { id: 'purple', hex: '#8b5cf6', name: 'Fialová' },
+        { id: 'green', hex: '#22c55e', name: 'Zelená' },
+        { id: 'orange', hex: '#f97316', name: 'Oranžová' },
+        { id: 'cyan', hex: '#06b6d4', name: 'Tyrkysová' },
+        { id: 'rose', hex: '#f43f5e', name: 'Rose' },
+        { id: 'amber', hex: '#f59e0b', name: 'Amber' },
+        { id: 'teal', hex: '#14b8a6', name: 'Teal' },
+        { id: 'indigo', hex: '#6366f1', name: 'Indigo' },
+        { id: 'lime', hex: '#84cc16', name: 'Limetka' },
+        { id: 'sky', hex: '#0ea5e9', name: 'Nebeská' },
+        { id: 'violet', hex: '#7c3aed', name: 'Violet' },
+        { id: 'fuchsia', hex: '#d946ef', name: 'Fuchsia' },
+        { id: 'emerald', hex: '#10b981', name: 'Smaragd' },
+        { id: 'red', hex: '#ef4444', name: 'Červená' }
+    ];
+
+    const SERVICES = [
+        'GFE', 'PSE', 'Classic', 'Massage', 'Oral', 'Anal', 
+        'BDSM', 'Roleplay', 'Dinner Date', 'Travel', 'Overnight', 'Couples'
+    ];
+
+    // ============================================
+    // GIRLS DATA
+    // ============================================
+    
+    let girls = [
+        {
+            id: 1,
+            name: 'Katy',
+            email: 'katy@lovelygirls.cz',
+            color: 'pink',
+            age: 24,
+            nationality: 'czech',
+            height: 168,
+            weight: 54,
+            bust: 'C',
+            hair: 'brunette',
+            eyes: 'brown',
+            status: 'active',
+            verified: true,
+            online: true,
+            rating: 4.9,
+            reviews: 47,
+            bookings: 156,
+            services: ['GFE', 'Massage', 'Dinner Date'],
+            bio: 'Sexy brunetka s babygirl vibe...'
+        },
+        {
+            id: 2,
+            name: 'Ema',
+            email: 'ema@lovelygirls.cz',
+            color: 'blue',
+            age: 26,
+            nationality: 'slovak',
+            height: 172,
+            weight: 58,
+            bust: 'B',
+            hair: 'blonde',
+            eyes: 'blue',
+            status: 'active',
+            verified: true,
+            online: true,
+            rating: 4.8,
+            reviews: 32,
+            bookings: 98,
+            services: ['GFE', 'Classic', 'Oral'],
+            bio: 'Elegantní blondýnka...'
+        },
+        {
+            id: 3,
+            name: 'Daniela',
+            email: 'daniela@lovelygirls.cz',
+            color: 'purple',
+            age: 23,
+            nationality: 'ukrainian',
+            height: 165,
+            weight: 52,
+            bust: 'D',
+            hair: 'red',
+            eyes: 'green',
+            status: 'active',
+            verified: true,
+            online: false,
+            rating: 4.9,
+            reviews: 28,
+            bookings: 87,
+            services: ['GFE', 'Massage', 'BDSM'],
+            bio: 'Zrzavá kočka s temperamentem...'
+        },
+        {
+            id: 4,
+            name: 'Natalie',
+            email: 'natalie@lovelygirls.cz',
+            color: 'green',
+            age: 22,
+            nationality: 'czech',
+            height: 170,
+            weight: 55,
+            bust: 'C',
+            hair: 'brunette',
+            eyes: 'brown',
+            status: 'active',
+            verified: false,
+            online: true,
+            rating: 4.7,
+            reviews: 19,
+            bookings: 45,
+            services: ['GFE', 'Classic'],
+            bio: 'Mladá brunetka s otevřenou myslí...'
+        },
+        {
+            id: 5,
+            name: 'Sofia',
+            email: 'sofia@lovelygirls.cz',
+            color: 'orange',
+            age: 27,
+            nationality: 'russian',
+            height: 175,
+            weight: 60,
+            bust: 'DD',
+            hair: 'black',
+            eyes: 'brown',
+            status: 'active',
+            verified: true,
+            online: true,
+            rating: 4.8,
+            reviews: 41,
+            bookings: 134,
+            services: ['GFE', 'PSE', 'Overnight', 'Travel'],
+            bio: 'Luxusní společnice pro náročné...'
+        },
+        {
+            id: 6,
+            name: 'Victoria',
+            email: 'victoria@lovelygirls.cz',
+            color: 'cyan',
+            age: 25,
+            nationality: 'czech',
+            height: 178,
+            weight: 62,
+            bust: 'C',
+            hair: 'blonde',
+            eyes: 'blue',
+            status: 'active',
+            verified: true,
+            online: true,
+            rating: 5.0,
+            reviews: 23,
+            bookings: 67,
+            services: ['GFE', 'Dinner Date', 'Travel', 'Overnight'],
+            bio: 'Modelka s vytříbeným vkusem...'
+        },
+        {
+            id: 7,
+            name: 'Andrea',
+            email: 'andrea@lovelygirls.cz',
+            color: 'rose',
+            age: 24,
+            nationality: 'polish',
+            height: 167,
+            weight: 53,
+            bust: 'B',
+            hair: 'brunette',
+            eyes: 'green',
+            status: 'pending',
+            verified: false,
+            online: false,
+            rating: 0,
+            reviews: 0,
+            bookings: 0,
+            services: ['GFE', 'Classic'],
+            bio: 'Nová v Praze, těším se na setkání...'
+        },
+        {
+            id: 8,
+            name: 'Monika',
+            email: 'monika@lovelygirls.cz',
+            color: 'amber',
+            age: 28,
+            nationality: 'czech',
+            height: 164,
+            weight: 56,
+            bust: 'D',
+            hair: 'blonde',
+            eyes: 'blue',
+            status: 'pending',
+            verified: false,
+            online: false,
+            rating: 0,
+            reviews: 0,
+            bookings: 0,
+            services: ['GFE', 'Massage', 'BDSM'],
+            bio: 'Zkušená domina i GFE...'
+        }
+    ];
+
+    let selectedColor = 'pink';
+    let selectedServices = ['GFE'];
+    let selectedGirl = null;
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderGirls();
+        renderColorPicker();
+        renderServices();
+        updateStats();
+        initSearch();
+    });
+
+    // ============================================
+    // RENDER FUNCTIONS
+    // ============================================
+
+    function renderGirls() {
+        const activeList = document.getElementById('activeGirlsList');
+        const pendingList = document.getElementById('pendingGirlsList');
+        const pendingSection = document.getElementById('pendingSection');
+        
+        const activeGirls = girls.filter(g => g.status === 'active');
+        const pendingGirls = girls.filter(g => g.status === 'pending');
+        
+        activeList.innerHTML = activeGirls.map(girl => createGirlCard(girl)).join('');
+        pendingList.innerHTML = pendingGirls.map(girl => createGirlCard(girl)).join('');
+        
+        pendingSection.style.display = pendingGirls.length > 0 ? 'block' : 'none';
+    }
+
+    function createGirlCard(girl) {
+        const color = COLOR_PALETTE.find(c => c.id === girl.color);
+        const colorHex = color ? color.hex : '#8b2942';
+        
+        return `
+            <div class="girl-card" onclick="openGirlDetail(${girl.id})">
+                <div class="girl-avatar" style="background: ${colorHex}20;">
+                    ${getGirlEmoji(girl)}
+                    <div class="girl-color-dot" style="background: ${colorHex};"></div>
+                    ${girl.online ? '<div class="online-indicator"></div>' : ''}
+                </div>
+                <div class="girl-info">
+                    <div class="girl-name">
+                        ${girl.name}
+                        ${girl.verified ? '<span class="verified-badge">✓</span>' : ''}
+                    </div>
+                    <div class="girl-meta">
+                        <span>${girl.age} let</span>
+                        <span>${girl.height} cm</span>
+                        <span>${girl.bust}</span>
+                    </div>
+                </div>
+                <div class="girl-stats">
+                    ${girl.status === 'active' ? `
+                        <div class="girl-rating">
+                            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            ${girl.rating}
+                        </div>
+                        <div class="girl-bookings">${girl.bookings} rezervací</div>
+                    ` : `
+                        <span class="girl-status ${girl.status}">${girl.status === 'pending' ? 'Čeká' : girl.status}</span>
+                    `}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderColorPicker() {
+        const picker = document.getElementById('colorPicker');
+        const usedColors = girls.map(g => g.color);
+        
+        picker.innerHTML = COLOR_PALETTE.map(color => {
+            const isUsed = usedColors.includes(color.id);
+            const isSelected = color.id === selectedColor;
+            
+            return `
+                <div class="color-option ${isSelected ? 'selected' : ''} ${isUsed ? 'used' : ''}" 
+                     style="background: ${color.hex};"
+                     data-color="${color.id}"
+                     title="${color.name}${isUsed ? ' (použitá)' : ''}"
+                     onclick="${isUsed ? '' : `selectColor('${color.id}')`}">
+                </div>
+            `;
+        }).join('');
+        
+        // Auto-select first available color
+        const availableColor = COLOR_PALETTE.find(c => !usedColors.includes(c.id));
+        if (availableColor) {
+            selectedColor = availableColor.id;
+            updateColorPicker();
+        }
+    }
+
+    function updateColorPicker() {
+        document.querySelectorAll('.color-option').forEach(opt => {
+            opt.classList.toggle('selected', opt.dataset.color === selectedColor);
+        });
+        updatePreview();
+    }
+
+    function selectColor(colorId) {
+        selectedColor = colorId;
+        updateColorPicker();
+    }
+
+    function renderServices() {
+        const grid = document.getElementById('servicesGrid');
+        
+        grid.innerHTML = SERVICES.map(service => `
+            <div class="service-toggle ${selectedServices.includes(service) ? 'active' : ''}" 
+                 onclick="toggleService('${service}')">
+                <div class="service-checkbox">${selectedServices.includes(service) ? '✓' : ''}</div>
+                <span class="service-name">${service}</span>
+            </div>
+        `).join('');
+    }
+
+    function toggleService(service) {
+        if (selectedServices.includes(service)) {
+            selectedServices = selectedServices.filter(s => s !== service);
+        } else {
+            selectedServices.push(service);
+        }
+        renderServices();
+    }
+
+    function updateStats() {
+        document.getElementById('totalCount').textContent = girls.length;
+        document.getElementById('onlineCount').textContent = girls.filter(g => g.online).length;
+        document.getElementById('pendingCount').textContent = girls.filter(g => g.status === 'pending').length;
+    }
+
+    function updatePreview() {
+        const name = document.getElementById('girlName').value || 'Jméno dívky';
+        const color = COLOR_PALETTE.find(c => c.id === selectedColor);
+        const colorHex = color ? color.hex : '#ec4899';
+        
+        document.getElementById('previewName').textContent = name;
+        document.getElementById('previewAvatar').style.background = `${colorHex}20`;
+        document.getElementById('previewColorBar').style.background = colorHex;
+    }
+
+    // ============================================
+    // GIRL DETAIL
+    // ============================================
+
+    function openGirlDetail(girlId) {
+        selectedGirl = girls.find(g => g.id === girlId);
+        if (!selectedGirl) return;
+        
+        const color = COLOR_PALETTE.find(c => c.id === selectedGirl.color);
+        const colorHex = color ? color.hex : '#8b2942';
+        const colorName = color ? color.name : 'Neznámá';
+        
+        const html = `
+            <div class="detail-header">
+                <div class="detail-avatar" style="background: ${colorHex}20;">
+                    ${getGirlEmoji(selectedGirl)}
+                </div>
+                <div class="detail-info">
+                    <h3 class="detail-name">
+                        ${selectedGirl.name}
+                        ${selectedGirl.verified ? '<span class="verified-badge">✓</span>' : ''}
+                    </h3>
+                    <div class="detail-meta">${selectedGirl.age} let • ${selectedGirl.height} cm • ${selectedGirl.bust}</div>
+                    <div class="detail-color">
+                        <span class="detail-color-dot" style="background: ${colorHex};"></span>
+                        ${colorName}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-stats">
+                <div class="detail-stat">
+                    <div class="detail-stat-value">${selectedGirl.rating || '—'}</div>
+                    <div class="detail-stat-label">Rating</div>
+                </div>
+                <div class="detail-stat">
+                    <div class="detail-stat-value">${selectedGirl.reviews}</div>
+                    <div class="detail-stat-label">Recenzí</div>
+                </div>
+                <div class="detail-stat">
+                    <div class="detail-stat-value">${selectedGirl.bookings}</div>
+                    <div class="detail-stat-label">Rezervací</div>
+                </div>
+                <div class="detail-stat">
+                    <div class="detail-stat-value">${selectedGirl.online ? '🟢' : '⚫'}</div>
+                    <div class="detail-stat-label">${selectedGirl.online ? 'Online' : 'Offline'}</div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-section-title">Služby</div>
+                <div class="detail-services">
+                    ${selectedGirl.services.map(s => `<span class="detail-service-tag">${s}</span>`).join('')}
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-section-title">Kontakt</div>
+                <p style="color: var(--gray-light);">${selectedGirl.email}</p>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-section-title">Rychlé akce</div>
+                <div class="detail-actions">
+                    <button class="detail-action-btn" onclick="window.location.href='lovelygirls-app-calendar.html'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                        </svg>
+                        Kalendář
+                    </button>
+                    <button class="detail-action-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        Recenze
+                    </button>
+                    <button class="detail-action-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export
+                    </button>
+                    <button class="detail-action-btn" style="color: var(--red);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        Deaktivovat
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('girlDetailBody').innerHTML = html;
+        openModal('girlDetailModal');
+    }
+
+    // ============================================
+    // NEW GIRL
+    // ============================================
+
+    function openNewGirlModal() {
+        // Reset form
+        document.getElementById('girlName').value = '';
+        document.getElementById('girlEmail').value = '';
+        document.getElementById('girlAge').value = '';
+        document.getElementById('girlBio').value = '';
+        document.getElementById('girlBioEn').value = '';
+        
+        selectedServices = ['GFE'];
+        renderColorPicker();
+        renderServices();
+        updatePreview();
+        
+        openModal('newGirlModal');
+    }
+
+    function saveNewGirl() {
+        const name = document.getElementById('girlName').value;
+        const email = document.getElementById('girlEmail').value;
+        
+        if (!name || !email) {
+            showToast('Vyplňte jméno a email', 'error');
+            return;
+        }
+        
+        const newGirl = {
+            id: girls.length + 1,
+            name: name,
+            email: email,
+            color: selectedColor,
+            age: parseInt(document.getElementById('girlAge').value) || 25,
+            nationality: document.getElementById('girlNationality').value,
+            height: parseInt(document.getElementById('girlHeight').value) || 170,
+            weight: parseInt(document.getElementById('girlWeight').value) || 55,
+            bust: document.getElementById('girlBust').value,
+            hair: document.getElementById('girlHair').value,
+            eyes: document.getElementById('girlEyes').value,
+            status: 'pending',
+            verified: false,
+            online: false,
+            rating: 0,
+            reviews: 0,
+            bookings: 0,
+            services: [...selectedServices],
+            bio: document.getElementById('girlBio').value
+        };
+        
+        girls.push(newGirl);
+        
+        closeModal('newGirlModal');
+        renderGirls();
+        renderColorPicker();
+        updateStats();
+        showToast(`Profil ${name} vytvořen`, 'success');
+    }
+
+    function editGirl() {
+        closeModal('girlDetailModal');
+        showToast('Funkce ve vývoji');
+    }
+
+    // ============================================
+    // SEARCH
+    // ============================================
+
+    function initSearch() {
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            
+            document.querySelectorAll('.girl-card').forEach(card => {
+                const name = card.querySelector('.girl-name').textContent.toLowerCase();
+                card.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        });
+    }
+
+    // ============================================
+    // MODALS
+    // ============================================
+
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('show');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+
+    // Close on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                closeModal(overlay.id);
+            }
+        });
+    });
+
+    // ============================================
+    // HELPERS
+    // ============================================
+
+    function getGirlEmoji(girl) {
+        const hairEmojis = {
+            blonde: '👱‍♀️',
+            brunette: '👩',
+            black: '👩‍🦱',
+            red: '👩‍🦰'
+        };
+        return hairEmojis[girl.hair] || '👩';
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.querySelector('.toast-text').textContent = message;
+        toast.querySelector('.toast-icon').textContent = type === 'success' ? '✓' : '⚠';
+        toast.classList.toggle('success', type === 'success');
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+</script>
+
+</body>
+</html>
