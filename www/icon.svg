@@ -1,0 +1,17 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <rect width="512" height="512" rx="110" fill="url(#gradient)"/>
+
+  <!-- Heart icon -->
+  <path d="M256 416C256 416 96 320 96 208C96 155.817 137.817 114 190 114C216.853 114 240.853 126.4 256 145.6C271.147 126.4 295.147 114 322 114C374.183 114 416 155.817 416 208C416 320 256 416 256 416Z" fill="white" opacity="0.95"/>
+
+  <!-- Letter L -->
+  <text x="256" y="330" font-family="Arial, sans-serif" font-size="200" font-weight="bold" fill="#ec4899" text-anchor="middle">L</text>
+
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ec4899;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#db2777;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+</svg>
